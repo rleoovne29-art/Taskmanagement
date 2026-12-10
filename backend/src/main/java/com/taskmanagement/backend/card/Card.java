@@ -25,6 +25,9 @@ public class Card {
     @Column(nullable = false)
     private String title;
 
+    @Column(length = 2000)
+    private String description;
+
     @Column(name = "due_date")
     private LocalDate dueDate;
 
@@ -74,6 +77,14 @@ public class Card {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public LocalDate getDueDate() {

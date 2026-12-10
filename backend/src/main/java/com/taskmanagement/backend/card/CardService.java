@@ -40,6 +40,7 @@ public class CardService {
     public CardResponse create(CardRequest request) {
         Status status = request.status() != null ? request.status() : Status.TODO;
         Card card = new Card(request.title().trim(), request.dueDate(), request.priority(), status);
+        card.setDescription(normalizeDescription(request.description()));
         Card saved = cardRepository.save(card);
         return CardResponse.from(saved);
     }
@@ -49,12 +50,22 @@ public class CardService {
         Card card = cardRepository.findById(id)
                 .orElseThrow(() -> new CardNotFoundException(id));
         card.setTitle(request.title().trim());
+        card.setDescription(normalizeDescription(request.description()));
         card.setDueDate(request.dueDate());
         card.setPriority(request.priority());
         if (request.status() != null) {
             card.setStatus(request.status());
         }
         return CardResponse.from(card);
+    }
+
+    /** 前後の空白を除去し、空白のみ・未指定は説明なし（null）にする */
+    private static String normalizeDescription(String description) {
+        if (description == null) {
+            return null;
+        }
+        String trimmed = description.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     @Transactional

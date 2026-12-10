@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 public record CardResponse(
         Long id,
         String title,
+        String description,
         LocalDate dueDate,
         Priority priority,
         Status status,
@@ -16,6 +17,7 @@ public record CardResponse(
         return new CardResponse(
                 card.getId(),
                 card.getTitle(),
+                card.getDescription(),
                 card.getDueDate(),
                 card.getPriority(),
                 card.getStatus(),

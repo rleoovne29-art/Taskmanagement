@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { fetchCards } from './api/cardApi.ts'
 import AddCardForm from './components/AddCardForm.tsx'
 import Board from './components/Board.tsx'
+import CardDetailModal from './components/CardDetailModal.tsx'
 import SearchBar from './components/SearchBar.tsx'
 import type { Card } from './types.ts'
 import './App.css'
@@ -14,6 +15,10 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
+  // 詳細モーダルは「選択中のID」だけを持ち、表示内容は常に最新の cards から引く。
+  // こうすると更新・ステータス変更・並び替えで cards が変わるだけで詳細の表示も追従する
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const selectedCard = cards.find((c) => c.id === selectedId) ?? null
 
   useEffect(() => {
     // cleanup で abort するので、連続検索時は古いリクエストの結果が反映されない
@@ -21,11 +26,14 @@ export default function App() {
     fetchCards({ keyword: query.keyword, signal: controller.signal })
       .then((data) => {
         setCards(data)
+        // 検索結果から外れた・削除されたカードの詳細は閉じる（再び現れても勝手に開かない）
+        setSelectedId((id) => (data.some((c) => c.id === id) ? id : null))
         setLoading(false)
       })
       .catch((e: Error) => {
         if (e.name === 'AbortError') return
         setCards([])
+        setSelectedId(null)
         setError(e.message)
         setLoading(false)
       })
@@ -43,6 +51,11 @@ export default function App() {
     setShowForm(false)
     setLoading(true)
     setError(null)
+    setQuery({ keyword: query.keyword })
+  }
+
+  // 詳細モーダルでの保存・削除後は、現在の検索条件のまま一覧を再取得する（画面は「読み込み中」にしない）
+  const handleChanged = () => {
     setQuery({ keyword: query.keyword })
   }
 
@@ -70,8 +83,15 @@ export default function App() {
           </p>
         )}
         {loading && <p className="message">読み込み中...</p>}
-        <Board cards={cards} />
+        <Board cards={cards} onSelectCard={setSelectedId} />
       </main>
+      {selectedCard && (
+        <CardDetailModal
+          card={selectedCard}
+          onClose={() => setSelectedId(null)}
+          onChanged={handleChanged}
+        />
+      )}
     </>
   )
 }

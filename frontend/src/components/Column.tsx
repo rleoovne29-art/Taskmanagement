@@ -4,9 +4,10 @@ import Card from './Card.tsx'
 interface Props {
   title: string
   cards: CardData[]
+  onSelectCard: (id: number) => void
 }
 
-export default function Column({ title, cards }: Props) {
+export default function Column({ title, cards, onSelectCard }: Props) {
   return (
     <section className="column" aria-label={title}>
       <div className="column-header">
@@ -15,7 +16,7 @@ export default function Column({ title, cards }: Props) {
       </div>
       <div className="card-list">
         {cards.map((card) => (
-          <Card key={card.id} card={card} />
+          <Card key={card.id} card={card} onSelect={onSelectCard} />
         ))}
       </div>
     </section>

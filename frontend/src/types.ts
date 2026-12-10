@@ -6,6 +6,8 @@ export type Priority = 'HIGH' | 'MEDIUM' | 'LOW'
 export interface Card {
   id: number
   title: string
+  /** 説明・メモ。未設定は null */
+  description: string | null
   /** ISO形式 yyyy-MM-dd。未設定は null */
   dueDate: string | null
   priority: Priority

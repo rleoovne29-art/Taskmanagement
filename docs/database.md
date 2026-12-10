@@ -11,6 +11,7 @@ erDiagram
     CARDS {
         int id PK "主キー(自動採番)"
         varchar title "タスク名"
+        varchar description "説明(NULL可)"
         date due_date "期限日(NULL可)"
         enum priority "high / medium / low"
         enum status "todo / doing / done"
@@ -25,6 +26,7 @@ erDiagram
 |----------|----|----|------|
 | id | bigint | PK, GENERATED ALWAYS AS IDENTITY | 主キー |
 | title | varchar | NOT NULL | タスク名 |
+| description | varchar(2000) | NULL可 | 説明・メモ（詳細画面で入力・表示） |
 | due_date | date | NULL可 | 期限日 |
 | priority | varchar（CHECK制約で'high','medium','low'に限定） | NOT NULL, デフォルト 'medium' | 優先度 |
 | status | varchar（CHECK制約で'todo','doing','done'に限定） | NOT NULL | 列（ステータス） |

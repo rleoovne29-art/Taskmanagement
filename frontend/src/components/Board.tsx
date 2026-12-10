@@ -10,13 +10,19 @@ const COLUMNS: { status: Status; title: string }[] = [
 
 interface Props {
   cards: Card[]
+  onSelectCard: (id: number) => void
 }
 
-export default function Board({ cards }: Props) {
+export default function Board({ cards, onSelectCard }: Props) {
   return (
     <div className="board">
       {COLUMNS.map(({ status, title }) => (
-        <Column key={status} title={title} cards={cards.filter((c) => c.status === status)} />
+        <Column
+          key={status}
+          title={title}
+          cards={cards.filter((c) => c.status === status)}
+          onSelectCard={onSelectCard}
+        />
       ))}
     </div>
   )
