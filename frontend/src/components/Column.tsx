@@ -1,3 +1,4 @@
+import { Droppable } from '@hello-pangea/dnd'
 import type { Card as CardData, Status } from '../types.ts'
 import type { SortKey } from '../sortCards.ts'
 import Card from './Card.tsx'
@@ -8,6 +9,8 @@ interface ColumnRef {
 }
 
 interface Props {
+  /** Droppable の ID。列の status をそのまま使う */
+  status: Status
   title: string
   cards: CardData[]
   prevColumn: ColumnRef | null
@@ -20,6 +23,7 @@ interface Props {
 }
 
 export default function Column({
+  status,
   title,
   cards,
   prevColumn,
@@ -55,19 +59,29 @@ export default function Column({
           期限順
         </button>
       </div>
-      <div className="card-list">
-        {cards.map((card) => (
-          <Card
-            key={card.id}
-            card={card}
-            onSelect={onSelectCard}
-            prevColumn={prevColumn}
-            nextColumn={nextColumn}
-            onMove={onMoveCard}
-            moveDisabled={moveDisabled}
-          />
-        ))}
-      </div>
+      <Droppable droppableId={status}>
+        {(provided, snapshot) => (
+          <div
+            ref={provided.innerRef}
+            {...provided.droppableProps}
+            className={`card-list${snapshot.isDraggingOver ? ' drag-over' : ''}`}
+          >
+            {cards.map((card, index) => (
+              <Card
+                key={card.id}
+                card={card}
+                index={index}
+                onSelect={onSelectCard}
+                prevColumn={prevColumn}
+                nextColumn={nextColumn}
+                onMove={onMoveCard}
+                moveDisabled={moveDisabled}
+              />
+            ))}
+            {provided.placeholder}
+          </div>
+        )}
+      </Droppable>
     </section>
   )
 }

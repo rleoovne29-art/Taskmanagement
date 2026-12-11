@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { END_OF_COLUMN, fetchCards, moveCard, reorderCards } from './api/cardApi.ts'
+import { computeDrop } from './dropPosition.ts'
 import { sortCards, type SortKey } from './sortCards.ts'
 import AddCardForm from './components/AddCardForm.tsx'
 import Board from './components/Board.tsx'
@@ -72,6 +73,21 @@ export default function App() {
       .finally(() => setMoving(false))
   }
 
+  // ドラッグ&ドロップ: 画面を即時に更新してから保存し、失敗したら一覧を取得し直して元に戻す
+  const handleDropCard = (id: number, status: Status, destIndex: number) => {
+    const drop = computeDrop(cards, id, status, destIndex)
+    if (!drop) return
+    setCards(drop.nextCards)
+    setMoving(true)
+    setMoveError(null)
+    moveCard(id, status, drop.position)
+      .catch((e: Error) => setMoveError(e.message))
+      .finally(() => {
+        setMoving(false)
+        handleChanged()
+      })
+  }
+
   // 列内のカードを整列して保存する。検索で絞り込み中でも、見えているカードの範囲だけ入れ替わる
   const handleSortColumn = (status: Status, key: SortKey) => {
     const sorted = sortCards(cards.filter((c) => c.status === status), key)
@@ -113,6 +129,7 @@ export default function App() {
           onSelectCard={setSelectedId}
           onMoveCard={handleMove}
           onSortColumn={handleSortColumn}
+          onDropCard={handleDropCard}
           moveDisabled={moving}
         />
       </main>
