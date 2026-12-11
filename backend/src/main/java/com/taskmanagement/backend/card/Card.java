@@ -39,6 +39,10 @@ public class Card {
     @Column(nullable = false)
     private Status status;
 
+    /** 列（status）内での並び順。0始まりの連番。既存データ補完のため DB 上は NULL を許す */
+    @Column(name = "position")
+    private Integer position;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -109,6 +113,14 @@ public class Card {
 
     public void setStatus(Status status) {
         this.status = status;
+    }
+
+    public Integer getPosition() {
+        return position;
+    }
+
+    public void setPosition(Integer position) {
+        this.position = position;
     }
 
     public LocalDateTime getCreatedAt() {

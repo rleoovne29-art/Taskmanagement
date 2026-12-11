@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -46,6 +47,11 @@ public class CardController {
     @PutMapping("/{id}")
     public CardResponse update(@PathVariable Long id, @Valid @RequestBody CardRequest request) {
         return cardService.update(id, request);
+    }
+
+    @PatchMapping("/{id}/move")
+    public CardResponse move(@PathVariable Long id, @Valid @RequestBody MoveCardRequest request) {
+        return cardService.move(id, request.status(), request.position());
     }
 
     @DeleteMapping("/{id}")

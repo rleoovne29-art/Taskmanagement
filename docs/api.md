@@ -10,6 +10,7 @@
 | GET | /api/cards/:id | 指定したカードを1件取得する（存在しない場合は404） |
 | POST | /api/cards | 新しいカードを作成する（タスク名・説明・期限日・優先度・列を指定） |
 | PUT | /api/cards/:id | 指定したカードの内容（タスク名・説明・期限日・優先度・列）を更新する |
+| PATCH | /api/cards/:id/move | 指定したカードを、指定した列の指定位置へ移動する（列間移動・列内の並び替え共通） |
 | DELETE | /api/cards/:id | 指定したカードを削除する |
 
 ## POST /api/cards（新規登録）
@@ -30,8 +31,24 @@
 - `PUT /api/cards/:id` の `description` / `dueDate` は未指定（`null`）で値がクリアされる（全項目を送る前提）
 - レスポンスのカードには `id`・`title`・`description`・`dueDate`・`priority`・`status`・`createdAt`・`updatedAt` が含まれる
 
+## PATCH /api/cards/:id/move（移動）
+
+リクエストボディ（JSON）:
+
+| 項目 | 必須 | 内容 |
+|------|------|------|
+| status | 必須 | 移動先の列（`TODO` / `DOING` / `DONE`）。現在の列と同じなら列内の並び替え |
+| position | 必須 | 移動先の列内での位置（0始まり、0以上）。列の件数以上の値は末尾として扱う |
+
+- 成功時は `200 OK` と移動後のカードを返す
+- 移動元・移動先の列の `position` は、サーバー側で 0 からの連番に振り直す
+- 存在しないIDは `404 Not Found`、`status` / `position` の不備は `400 Bad Request`（`fieldErrors` に項目ごとのメッセージ）
+
 ## 補足
-- カードの移動も`PUT /api/cards/:id`で列（status）を書き換えることで実現する（専用エンドポイントは設けない）
+- 列の移動は `PATCH /api/cards/:id/move` を使う。`PUT /api/cards/:id` で `status` を変えた場合も、移動先の列の末尾に置かれる
+- `GET /api/cards` の結果は、列順（TODO → DOING → DONE）、列内は `position` 順で返す
+- 新規作成したカードは、その列の末尾（`position` = 列の件数）になる
+- レスポンスのカードには `position`（列内の並び順）も含まれる
 - レスポンスはJSON形式で返す
 
 データモデルの詳細は[データベース設計書](./database.md)を参照。

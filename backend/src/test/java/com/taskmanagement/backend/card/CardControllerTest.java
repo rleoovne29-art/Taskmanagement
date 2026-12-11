@@ -13,6 +13,7 @@ import java.util.List;
 
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -28,7 +29,7 @@ class CardControllerTest {
 
     private CardResponse sample(long id, String title) {
         LocalDateTime now = LocalDateTime.of(2026, 1, 1, 0, 0);
-        return new CardResponse(id, title, "説明", LocalDate.of(2026, 2, 1), Priority.HIGH, Status.TODO, now, now);
+        return new CardResponse(id, title, "説明", LocalDate.of(2026, 2, 1), Priority.HIGH, Status.TODO, 0, now, now);
     }
 
     @Test
@@ -111,6 +112,38 @@ class CardControllerTest {
                         .content("{\"title\":\"A\",\"description\":\"" + "a".repeat(2001) + "\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.description").exists());
+    }
+
+    @Test
+    void 移動は移動後のカードを返す() throws Exception {
+        given(cardService.move(1L, Status.DOING, 2)).willReturn(sample(1, "A"));
+
+        mockMvc.perform(patch("/api/cards/1/move")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"DOING\",\"position\":2}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.position").value(0));
+    }
+
+    @Test
+    void 移動の入力不備は400を返す() throws Exception {
+        mockMvc.perform(patch("/api/cards/1/move")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"position\":-1}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.status").exists())
+                .andExpect(jsonPath("$.fieldErrors.position").exists());
+    }
+
+    @Test
+    void 存在しないカードの移動は404を返す() throws Exception {
+        given(cardService.move(9999L, Status.DONE, 0)).willThrow(new CardNotFoundException(9999L));
+
+        mockMvc.perform(patch("/api/cards/9999/move")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"DONE\",\"position\":0}"))
+                .andExpect(status().isNotFound());
     }
 
     @Test

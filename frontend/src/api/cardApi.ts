@@ -1,4 +1,4 @@
-import type { ApiErrorBody, Card, Priority } from '../types.ts'
+import type { ApiErrorBody, Card, Priority, Status } from '../types.ts'
 
 const BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080'
 
@@ -67,6 +67,27 @@ export async function updateCard(id: number, input: UpdateCardInput): Promise<Ca
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
+    })
+  } catch {
+    throw new ApiError('サーバーに接続できませんでした')
+  }
+  if (!response.ok) throw await toApiError(response)
+  return (await response.json()) as Card
+}
+
+/** position に渡すと「移動先の列の末尾」として扱われる値（バックエンドで件数にクランプされる） */
+export const END_OF_COLUMN = 2147483647
+
+/**
+ * カードを指定した列の指定位置へ移動する（position は0始まり）。
+ */
+export async function moveCard(id: number, status: Status, position: number): Promise<Card> {
+  let response: Response
+  try {
+    response = await fetch(`${BASE_URL}/api/cards/${id}/move`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status, position }),
     })
   } catch {
     throw new ApiError('サーバーに接続できませんでした')

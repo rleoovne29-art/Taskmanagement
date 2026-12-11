@@ -10,6 +10,7 @@ public record CardResponse(
         LocalDate dueDate,
         Priority priority,
         Status status,
+        Integer position,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {
@@ -21,6 +22,7 @@ public record CardResponse(
                 card.getDueDate(),
                 card.getPriority(),
                 card.getStatus(),
+                card.getPosition(),
                 card.getCreatedAt(),
                 card.getUpdatedAt()
         );

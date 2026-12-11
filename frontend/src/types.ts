@@ -12,6 +12,8 @@ export interface Card {
   dueDate: string | null
   priority: Priority
   status: Status
+  /** 列内での並び順（0始まり）。未補完の旧データのみ null */
+  position: number | null
   createdAt: string
   updatedAt: string
 }

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { fetchCards } from './api/cardApi.ts'
+import { END_OF_COLUMN, fetchCards, moveCard } from './api/cardApi.ts'
 import AddCardForm from './components/AddCardForm.tsx'
 import Board from './components/Board.tsx'
 import CardDetailModal from './components/CardDetailModal.tsx'
 import SearchBar from './components/SearchBar.tsx'
-import type { Card } from './types.ts'
+import type { Card, Status } from './types.ts'
 import './App.css'
 
 export default function App() {
@@ -15,6 +15,8 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
+  const [moving, setMoving] = useState(false)
+  const [moveError, setMoveError] = useState<string | null>(null)
   // 詳細モーダルは「選択中のID」だけを持ち、表示内容は常に最新の cards から引く。
   // こうすると更新・ステータス変更・並び替えで cards が変わるだけで詳細の表示も追従する
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -59,6 +61,16 @@ export default function App() {
     setQuery({ keyword: query.keyword })
   }
 
+  // 隣の列の末尾へ移動する。完了後は現在の検索条件のまま一覧を再取得する
+  const handleMove = (id: number, status: Status) => {
+    setMoving(true)
+    setMoveError(null)
+    moveCard(id, status, END_OF_COLUMN)
+      .then(handleChanged)
+      .catch((e: Error) => setMoveError(e.message))
+      .finally(() => setMoving(false))
+  }
+
   return (
     <>
       <header className="app-header">
@@ -77,13 +89,19 @@ export default function App() {
       {showForm && <AddCardForm onCreated={handleCreated} onCancel={() => setShowForm(false)} />}
       <main>
         {error && <p className="message error" role="alert">{error}</p>}
+        {moveError && <p className="message error" role="alert">{moveError}</p>}
         {!error && !loading && cards.length === 0 && (
           <p className="message">
             {keyword ? `「${keyword}」に該当するカードがありません` : 'カードがありません'}
           </p>
         )}
         {loading && <p className="message">読み込み中...</p>}
-        <Board cards={cards} onSelectCard={setSelectedId} />
+        <Board
+          cards={cards}
+          onSelectCard={setSelectedId}
+          onMoveCard={handleMove}
+          moveDisabled={moving}
+        />
       </main>
       {selectedCard && (
         <CardDetailModal
