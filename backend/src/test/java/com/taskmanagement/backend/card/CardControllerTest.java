@@ -15,6 +15,7 @@ import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -144,6 +145,40 @@ class CardControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"DONE\",\"position\":0}"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void 並び替えは並び替え後の列を返す() throws Exception {
+        given(cardService.reorder(Status.TODO, List.of(2L, 1L)))
+                .willReturn(List.of(sample(2, "B"), sample(1, "A")));
+
+        mockMvc.perform(put("/api/cards/reorder")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"TODO\",\"orderedIds\":[2,1]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].id").value(2));
+    }
+
+    @Test
+    void 不正な並び替えは400を返す() throws Exception {
+        given(cardService.reorder(Status.TODO, List.of(1L, 9L)))
+                .willThrow(new InvalidReorderException("指定した列に存在しないカードが含まれています（id=9）"));
+
+        mockMvc.perform(put("/api/cards/reorder")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"TODO\",\"orderedIds\":[1,9]}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void 並び替えの入力不備は400を返す() throws Exception {
+        mockMvc.perform(put("/api/cards/reorder")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"orderedIds\":[]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.status").exists())
+                .andExpect(jsonPath("$.fieldErrors.orderedIds").exists());
     }
 
     @Test

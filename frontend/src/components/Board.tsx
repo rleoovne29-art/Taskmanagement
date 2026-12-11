@@ -1,4 +1,5 @@
 import type { Card, Status } from '../types.ts'
+import type { SortKey } from '../sortCards.ts'
 import Column from './Column.tsx'
 
 // 列は固定3つ。status 値はバックエンドの enum（TODO / DOING / DONE）に対応
@@ -13,10 +14,11 @@ interface Props {
   cards: Card[]
   onSelectCard: (id: number) => void
   onMoveCard: (id: number, status: Status) => void
+  onSortColumn: (status: Status, key: SortKey) => void
   moveDisabled: boolean
 }
 
-export default function Board({ cards, onSelectCard, onMoveCard, moveDisabled }: Props) {
+export default function Board({ cards, onSelectCard, onMoveCard, onSortColumn, moveDisabled }: Props) {
   return (
     <div className="board">
       {COLUMNS.map(({ status, title }, index) => (
@@ -28,6 +30,7 @@ export default function Board({ cards, onSelectCard, onMoveCard, moveDisabled }:
           nextColumn={COLUMNS[index + 1] ?? null}
           onSelectCard={onSelectCard}
           onMoveCard={onMoveCard}
+          onSort={(key) => onSortColumn(status, key)}
           moveDisabled={moveDisabled}
         />
       ))}

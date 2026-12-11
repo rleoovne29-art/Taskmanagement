@@ -5,7 +5,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Service
 @Transactional(readOnly = true)
@@ -84,6 +88,39 @@ public class CardService {
                 .orElseThrow(() -> new CardNotFoundException(id));
         moveInternal(card, status, position);
         return CardResponse.from(card);
+    }
+
+    /**
+     * 列内のカードを、指定したID順に並び替える。
+     * 指定したカードが占めている位置の中だけで入れ替えるので、列の一部だけを渡しても他のカードは動かない。
+     *
+     * @throws InvalidReorderException ID の重複、または指定した列に属さない（存在しない・別の列の）カードを含む場合
+     */
+    @Transactional
+    public List<CardResponse> reorder(Status status, List<Long> orderedIds) {
+        if (new HashSet<>(orderedIds).size() != orderedIds.size()) {
+            throw new InvalidReorderException("カードIDが重複しています");
+        }
+
+        List<Card> column = new ArrayList<>(cardRepository.findByStatusOrderByPositionAscIdAsc(status));
+        Map<Long, Card> byId = new HashMap<>();
+        column.forEach(card -> byId.put(card.getId(), card));
+        for (Long id : orderedIds) {
+            if (!byId.containsKey(id)) {
+                throw new InvalidReorderException("指定した列に存在しないカードが含まれています（id=" + id + "）");
+            }
+        }
+
+        // 指定したカードが占めている位置を前から順に、指定順のカードで埋め直す
+        Set<Long> targets = new HashSet<>(orderedIds);
+        int next = 0;
+        for (int i = 0; i < column.size(); i++) {
+            if (targets.contains(column.get(i).getId())) {
+                column.set(i, byId.get(orderedIds.get(next++)));
+            }
+        }
+        renumber(column);
+        return column.stream().map(CardResponse::from).toList();
     }
 
     private void moveInternal(Card card, Status status, int position) {

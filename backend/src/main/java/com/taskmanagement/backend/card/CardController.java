@@ -44,6 +44,12 @@ public class CardController {
         return cardService.create(request);
     }
 
+    /** 列内の並び順をまとめて更新する。更新後の列のカードを並び順で返す */
+    @PutMapping("/reorder")
+    public List<CardResponse> reorder(@Valid @RequestBody ReorderCardsRequest request) {
+        return cardService.reorder(request.status(), request.orderedIds());
+    }
+
     @PutMapping("/{id}")
     public CardResponse update(@PathVariable Long id, @Valid @RequestBody CardRequest request) {
         return cardService.update(id, request);

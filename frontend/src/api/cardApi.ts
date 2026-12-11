@@ -96,6 +96,25 @@ export async function moveCard(id: number, status: Status, position: number): Pr
   return (await response.json()) as Card
 }
 
+/**
+ * 列内のカードを orderedIds の順に並び替えて保存する。
+ * 一部のカード（検索で絞り込み中など）だけ渡した場合は、それらが占める位置の中だけで入れ替わる。
+ */
+export async function reorderCards(status: Status, orderedIds: number[]): Promise<Card[]> {
+  let response: Response
+  try {
+    response = await fetch(`${BASE_URL}/api/cards/reorder`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status, orderedIds }),
+    })
+  } catch {
+    throw new ApiError('サーバーに接続できませんでした')
+  }
+  if (!response.ok) throw await toApiError(response)
+  return (await response.json()) as Card[]
+}
+
 /** カードを削除する（確認なしで即時削除） */
 export async function deleteCard(id: number): Promise<void> {
   let response: Response

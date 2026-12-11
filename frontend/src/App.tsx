@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { END_OF_COLUMN, fetchCards, moveCard } from './api/cardApi.ts'
+import { END_OF_COLUMN, fetchCards, moveCard, reorderCards } from './api/cardApi.ts'
+import { sortCards, type SortKey } from './sortCards.ts'
 import AddCardForm from './components/AddCardForm.tsx'
 import Board from './components/Board.tsx'
 import CardDetailModal from './components/CardDetailModal.tsx'
@@ -71,6 +72,17 @@ export default function App() {
       .finally(() => setMoving(false))
   }
 
+  // 列内のカードを整列して保存する。検索で絞り込み中でも、見えているカードの範囲だけ入れ替わる
+  const handleSortColumn = (status: Status, key: SortKey) => {
+    const sorted = sortCards(cards.filter((c) => c.status === status), key)
+    setMoving(true)
+    setMoveError(null)
+    reorderCards(status, sorted.map((c) => c.id))
+      .then(handleChanged)
+      .catch((e: Error) => setMoveError(e.message))
+      .finally(() => setMoving(false))
+  }
+
   return (
     <>
       <header className="app-header">
@@ -100,6 +112,7 @@ export default function App() {
           cards={cards}
           onSelectCard={setSelectedId}
           onMoveCard={handleMove}
+          onSortColumn={handleSortColumn}
           moveDisabled={moving}
         />
       </main>
