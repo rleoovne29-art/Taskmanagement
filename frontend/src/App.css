@@ -242,6 +242,36 @@
   outline-offset: 2px;
 }
 
+.column-sort {
+  display: flex;
+  gap: 6px;
+  padding: 0 8px 6px;
+}
+
+.sort-button {
+  padding: 2px 8px;
+  border: 1px solid #dfe1e6;
+  border-radius: 3px;
+  background: #fff;
+  color: #42526e;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sort-button:hover:not(:disabled) {
+  background: #ebecf0;
+}
+
+.sort-button:focus-visible {
+  outline: 2px solid #0079bf;
+  outline-offset: 1px;
+}
+
+.sort-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 .card-actions {
   display: flex;
   justify-content: flex-end;
