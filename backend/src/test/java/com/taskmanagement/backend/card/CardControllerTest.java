@@ -28,7 +28,7 @@ class CardControllerTest {
 
     private CardResponse sample(long id, String title) {
         LocalDateTime now = LocalDateTime.of(2026, 1, 1, 0, 0);
-        return new CardResponse(id, title, LocalDate.of(2026, 2, 1), Priority.HIGH, Status.TODO, now, now);
+        return new CardResponse(id, title, "説明", LocalDate.of(2026, 2, 1), Priority.HIGH, Status.TODO, now, now);
     }
 
     @Test
@@ -73,15 +73,16 @@ class CardControllerTest {
 
     @Test
     void 登録は201と作成されたカードを返す() throws Exception {
-        given(cardService.create(new CardRequest("資料作成", LocalDate.of(2026, 2, 1), Priority.HIGH, null)))
+        given(cardService.create(new CardRequest("資料作成", "説明", LocalDate.of(2026, 2, 1), Priority.HIGH, null)))
                 .willReturn(sample(10, "資料作成"));
 
         mockMvc.perform(post("/api/cards")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"資料作成\",\"dueDate\":\"2026-02-01\",\"priority\":\"HIGH\"}"))
+                        .content("{\"title\":\"資料作成\",\"description\":\"説明\",\"dueDate\":\"2026-02-01\",\"priority\":\"HIGH\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(10))
                 .andExpect(jsonPath("$.title").value("資料作成"))
+                .andExpect(jsonPath("$.description").value("説明"))
                 .andExpect(jsonPath("$.status").value("TODO"));
     }
 
@@ -101,6 +102,15 @@ class CardControllerTest {
                         .content("{\"title\":\"" + "a".repeat(256) + "\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.title").exists());
+    }
+
+    @Test
+    void 説明が長すぎる登録は400を返す() throws Exception {
+        mockMvc.perform(post("/api/cards")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"A\",\"description\":\"" + "a".repeat(2001) + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.description").exists());
     }
 
     @Test

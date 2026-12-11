@@ -48,6 +48,44 @@ export async function createCard(input: CreateCardInput): Promise<Card> {
   return (await response.json()) as Card
 }
 
+export interface UpdateCardInput {
+  title: string
+  /** 空・null は説明なしとして保存される */
+  description: string | null
+  /** yyyy-MM-dd。未設定は null */
+  dueDate: string | null
+  priority: Priority
+}
+
+/**
+ * カードの内容を更新する。列（status）は送らないので現在の列が維持される。
+ */
+export async function updateCard(id: number, input: UpdateCardInput): Promise<Card> {
+  let response: Response
+  try {
+    response = await fetch(`${BASE_URL}/api/cards/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    })
+  } catch {
+    throw new ApiError('サーバーに接続できませんでした')
+  }
+  if (!response.ok) throw await toApiError(response)
+  return (await response.json()) as Card
+}
+
+/** カードを削除する（確認なしで即時削除） */
+export async function deleteCard(id: number): Promise<void> {
+  let response: Response
+  try {
+    response = await fetch(`${BASE_URL}/api/cards/${id}`, { method: 'DELETE' })
+  } catch {
+    throw new ApiError('サーバーに接続できませんでした')
+  }
+  if (!response.ok) throw await toApiError(response)
+}
+
 interface FetchCardsOptions {
   keyword?: string
   signal?: AbortSignal
