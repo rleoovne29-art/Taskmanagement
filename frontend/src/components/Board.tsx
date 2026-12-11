@@ -9,19 +9,26 @@ const COLUMNS: { status: Status; title: string }[] = [
 ]
 
 interface Props {
+  /** バックエンドが列内の並び順（position）で返した順のまま渡す */
   cards: Card[]
   onSelectCard: (id: number) => void
+  onMoveCard: (id: number, status: Status) => void
+  moveDisabled: boolean
 }
 
-export default function Board({ cards, onSelectCard }: Props) {
+export default function Board({ cards, onSelectCard, onMoveCard, moveDisabled }: Props) {
   return (
     <div className="board">
-      {COLUMNS.map(({ status, title }) => (
+      {COLUMNS.map(({ status, title }, index) => (
         <Column
           key={status}
           title={title}
           cards={cards.filter((c) => c.status === status)}
+          prevColumn={COLUMNS[index - 1] ?? null}
+          nextColumn={COLUMNS[index + 1] ?? null}
           onSelectCard={onSelectCard}
+          onMoveCard={onMoveCard}
+          moveDisabled={moveDisabled}
         />
       ))}
     </div>

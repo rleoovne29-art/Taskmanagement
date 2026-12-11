@@ -228,17 +228,50 @@
   cursor: default;
 }
 
-.card.clickable {
+.card-body.clickable {
   cursor: pointer;
+  border-radius: 4px;
 }
 
-.card.clickable:hover {
+.card-body.clickable:hover {
   background: #f4f5f7;
 }
 
-.card.clickable:focus-visible {
+.card-body.clickable:focus-visible {
   outline: 2px solid #0079bf;
   outline-offset: 2px;
+}
+
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.move-button {
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #dfe1e6;
+  border-radius: 3px;
+  background: #fff;
+  color: #42526e;
+  cursor: pointer;
+}
+
+.move-button:hover:not(:disabled) {
+  background: #ebecf0;
+}
+
+.move-button:focus-visible {
+  outline: 2px solid #0079bf;
+  outline-offset: 1px;
+}
+
+.move-button:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .card-detail {

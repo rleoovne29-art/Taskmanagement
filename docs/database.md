@@ -15,6 +15,7 @@ erDiagram
         date due_date "期限日(NULL可)"
         enum priority "high / medium / low"
         enum status "todo / doing / done"
+        int position "列内の並び順(0始まりの連番)"
         datetime created_at "作成日時"
         datetime updated_at "更新日時"
     }
@@ -30,6 +31,7 @@ erDiagram
 | due_date | date | NULL可 | 期限日 |
 | priority | varchar（CHECK制約で'high','medium','low'に限定） | NOT NULL, デフォルト 'medium' | 優先度 |
 | status | varchar（CHECK制約で'todo','doing','done'に限定） | NOT NULL | 列（ステータス） |
+| position | integer | NULL可 | 列（status）内での並び順。0始まりの連番で、移動・削除のたびに列ごとに振り直す。既存データ補完のためDB上はNULLを許し、起動時にNULLの行へ連番を補完する |
 | created_at | timestamp | NOT NULL | 作成日時 |
 | updated_at | timestamp | NOT NULL | 更新日時 |
 
